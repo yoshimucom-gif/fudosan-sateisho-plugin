@@ -2,7 +2,7 @@
 /**
  * Plugin Name: 不動産 査定書作成受付
  * Description: 査定書の作成を受け付けるフォーム。物件情報とメールを受け取り、受付完了メールを自動返信＋管理者に通知。査定書は後日スタッフが作成して送付。ショートコード [fudosan_sateisho] をページに貼るだけ。
- * Version: 1.11.0
+ * Version: 1.11.1
  * Author: (運営者)
  * License: GPLv2 or later
  * Text Domain: fudosan-sateisho
@@ -13,7 +13,7 @@
 
 if (!defined('ABSPATH')) exit; // 直接アクセス禁止
 
-define('FSS_VER', '1.11.0');
+define('FSS_VER', '1.11.1');
 define('FSS_OPT', 'fudosan_sateisho_options');
 
 /**
@@ -350,7 +350,7 @@ function fss_chatwork_body($ctx, $email) {
     if (!empty($ctx['purpose'])) $lines[] = '利用目的：' . $ctx['purpose'];
     if (!empty($ctx['details'])) {
         // 「■ 専有面積 : 70」の形で入っているので、1項目1行のまま渡す
-        foreach (preg_split('/\R/', (string) $ctx['details']) as $ln) {
+        foreach (preg_split('/\r\n|\r|\n/', (string) $ctx['details']) as $ln) {
             $ln = trim(str_replace('■ ', '', $ln));
             if ($ln === '') continue;
             $lines[] = str_replace(' : ', '：', $ln);
@@ -860,8 +860,8 @@ function fss_mail_body($ctx) {
         '{operator_contact}' => fss_opt('operator_contact', ''),
     );
     // 未設定の項目で「お問い合わせ: 」のようにラベルだけが残らないよう、その行ごと落とす
-    if (trim($repl['{operator_contact}']) === '') $tmpl = preg_replace('/^.*\{operator_contact\}.*\R?/m', '', $tmpl);
-    if (trim($repl['{operator_name}'])    === '') $tmpl = preg_replace('/^\h*\{operator_name\}\h*\R?/m', '', $tmpl);
+    if (trim($repl['{operator_contact}']) === '') $tmpl = preg_replace('/^.*\{operator_contact\}.*(?:\r\n|\r|\n)?/m', '', $tmpl);
+    if (trim($repl['{operator_name}'])    === '') $tmpl = preg_replace('/^\h*\{operator_name\}\h*(?:\r\n|\r|\n)?/m', '', $tmpl);
     return fss_with_disclaimer(rtrim(strtr($tmpl, $repl)));
 }
 
