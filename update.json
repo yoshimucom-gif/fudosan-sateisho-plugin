@@ -1,6 +1,6 @@
 {
   "name": "不動産 査定書作成受付",
-  "version": "1.13.1",
+  "version": "1.13.2",
   "download_url": "https://raw.githubusercontent.com/yoshimucom-gif/fudosan-sateisho-plugin/main/fudosan-sateisho.zip",
   "requires": "5.8",
   "tested": "6.7",
@@ -8,6 +8,6 @@
   "author": "ミカタ株式会社",
   "homepage": "https://github.com/yoshimucom-gif/fudosan-sateisho-plugin",
   "sections": {
-    "changelog": "1.13.1\n・お問い合わせフォーム（Contact Form 7）の送信も、査定書と同じChatworkルームへ通知するようにしました ・設定画面に、通知するフォームIDの欄を追加しました ・通知には同意チェックを並べないようにしました ・新しい版をその場で適用できないことがあったのを直しました"
+    "changelog": "1.13.2\n・通知に「送信されたページ」のURLが入らないことがあったのを直しました"
   }
 }

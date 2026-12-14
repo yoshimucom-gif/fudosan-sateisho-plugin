@@ -92,9 +92,20 @@ add_action('wpcf7_mail_sent', function ($form) {
     $sub = class_exists('WPCF7_Submission') ? WPCF7_Submission::get_instance() : null;
     if (!$sub) return;
 
-    $posted   = $sub->get_posted_data();
-    $meta     = $sub->get_meta('url');
-    $page_url = is_string($meta) ? $meta : '';
+    $posted = $sub->get_posted_data();
+
+    // 送信されたページ。フォームが置かれている投稿IDから作る（CF7が持つ url は
+    // 送信の仕方によって空になることがあるので、そちらは控えとして使う）。
+    $page_url = '';
+    $pid = isset($_POST['_wpcf7_container_post']) ? (int) $_POST['_wpcf7_container_post'] : 0;
+    if ($pid > 0) {
+        $link = get_permalink($pid);
+        if (is_string($link)) $page_url = $link;
+    }
+    if ($page_url === '') {
+        $meta = $sub->get_meta('url');
+        if (is_string($meta)) $page_url = $meta;
+    }
 
     list($ok, $err) = fss_chatwork_post(fss_cf7_body($form, $posted, $page_url));
     if ($ok) {
