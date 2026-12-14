@@ -2,7 +2,7 @@
 /**
  * Plugin Name: 不動産 査定書作成受付
  * Description: 査定書の作成を受け付けるフォーム。物件情報とメールを受け取り、受付完了メールを自動返信＋管理者に通知。査定書は後日スタッフが作成して送付。ショートコード [fudosan_sateisho] をページに貼るだけ。
- * Version: 1.12.0
+ * Version: 1.13.0
  * Author: (運営者)
  * License: GPLv2 or later
  * Text Domain: fudosan-sateisho
@@ -13,7 +13,7 @@
 
 if (!defined('ABSPATH')) exit; // 直接アクセス禁止
 
-define('FSS_VER', '1.12.0');
+define('FSS_VER', '1.13.0');
 define('FSS_OPT', 'fudosan_sateisho_options');
 
 /**
@@ -26,12 +26,12 @@ define('FSS_OPT', 'fudosan_sateisho_options');
 define('FSS_UPDATE_URL', 'https://raw.githubusercontent.com/yoshimucom-gif/fudosan-sateisho-plugin/main/update.json');
 
 /* 更新チェッカー（URL未設定なら無効）
-   ★is_admin() で囲まないこと。WordPressの自動更新は WP-Cron（管理画面外）で走るため、
-     管理画面限定にすると「自動更新を有効化」をONにしても更新が入らない。 */
-if (is_admin() || (defined('DOING_CRON') && DOING_CRON) || (defined('WP_CLI') && WP_CLI)) {
-    require_once __DIR__ . '/includes/plugin-updater.php';
-    new FSS_Sateisho_Updater(__FILE__, FSS_UPDATE_URL);
-}
+   ★条件で囲まないこと。WordPressの自動更新は WP-Cron（管理画面外）で走り、
+     REST（rdh/v1/plugin-update による即時反映）でも更新チェックが必要になる。
+     管理画面・CRONだけに絞ると、そのどちらでも「配信版との差がない」になってしまう。
+     登録するのは更新チェックのフィルターだけなので、表側の表示には影響しない。 */
+require_once __DIR__ . '/includes/plugin-updater.php';
+new FSS_Sateisho_Updater(__FILE__, FSS_UPDATE_URL);
 
 /* Contact Form 7 の問い合わせを同じルームへ流す。対象フォームは設定画面で指定する */
 require_once __DIR__ . '/includes/cf7-chatwork.php';
