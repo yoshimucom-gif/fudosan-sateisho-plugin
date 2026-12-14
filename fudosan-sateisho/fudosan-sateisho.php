@@ -2,7 +2,7 @@
 /**
  * Plugin Name: 不動産 査定書作成受付
  * Description: 査定書の作成を受け付けるフォーム。物件情報とメールを受け取り、受付完了メールを自動返信＋管理者に通知。査定書は後日スタッフが作成して送付。ショートコード [fudosan_sateisho] をページに貼るだけ。
- * Version: 1.11.1
+ * Version: 1.12.0
  * Author: (運営者)
  * License: GPLv2 or later
  * Text Domain: fudosan-sateisho
@@ -13,7 +13,7 @@
 
 if (!defined('ABSPATH')) exit; // 直接アクセス禁止
 
-define('FSS_VER', '1.11.1');
+define('FSS_VER', '1.12.0');
 define('FSS_OPT', 'fudosan_sateisho_options');
 
 /**
@@ -32,6 +32,9 @@ if (is_admin() || (defined('DOING_CRON') && DOING_CRON) || (defined('WP_CLI') &&
     require_once __DIR__ . '/includes/plugin-updater.php';
     new FSS_Sateisho_Updater(__FILE__, FSS_UPDATE_URL);
 }
+
+/* Contact Form 7 の問い合わせを同じルームへ流す。対象フォームは設定画面で指定する */
+require_once __DIR__ . '/includes/cf7-chatwork.php';
 
 /* =========================================================================
  * 1. 有効化: リード保存テーブル作成
@@ -144,6 +147,8 @@ function fss_sanitize_options($in) {
         'chatwork_token'   => fss_keep_secret($in['chatwork_token'] ?? '', 'chatwork_token'),
         'chatwork_room'    => preg_replace('/[^0-9]/', '', (string) ($in['chatwork_room'] ?? '')),
         'chatwork_toall'   => !empty($in['chatwork_toall']) ? '1' : '',
+        // Chatworkへ流すContact Form 7のフォームID（カンマ区切り）。空欄なら流さない
+        'cf7_forms'        => preg_replace('/[^0-9,]/', '', (string) ($in['cf7_forms'] ?? '')),
         'privacy_url'      => esc_url_raw($in['privacy_url'] ?? ''),
         'terms_url'        => esc_url_raw($in['terms_url'] ?? ''),
         // 表示項目（未送信=チェック外れ=非表示）
@@ -458,6 +463,16 @@ function fss_settings_page() {
                         <code>https://www.chatwork.com/#!rid<strong>441557145</strong>-…</code> の
                         <code>rid</code> の直後の数字です（上の例なら <code>441557145</code>）。<br>
                         <span class="description">※トークンは画面に表示しません。変更するときだけ入力してください（空欄で保存すると今の設定のままになります）。</span>
+                    </p>
+                    <p style="margin:10px 0 6px">
+                        <label style="display:inline-block;width:9em">お問い合わせフォーム</label>
+                        <input type="text" name="<?php echo FSS_OPT; ?>[cf7_forms]" value="<?php echo esc_attr(fss_opt('cf7_forms')); ?>" size="20" placeholder="例：636,12">
+                    </p>
+                    <p class="description" style="margin:0 0 8px">
+                        Contact Form 7 の問い合わせも、同じルームへ流します。通知したい
+                        <strong>フォームID</strong>をカンマ区切りで入れてください（空欄なら流しません）。<br>
+                        IDは 管理画面の「お問い合わせ」一覧で、フォーム名の下に出る
+                        <code>[contact-form-7 id="<strong>636</strong>" …]</code> の数字です。
                     </p>
                     <?php $cw_err = get_option('fss_chatwork_last_error'); if ($cw_err): ?>
                     <p class="description" style="color:#b32d2e">
