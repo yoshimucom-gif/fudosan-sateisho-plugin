@@ -38,9 +38,15 @@ function fss_cf7_body($form, $posted, $page_url) {
     $lines[] = '受付日時：' . current_time('Y-m-d H:i');
     $lines[] = $sep;
 
-    // 画面に出ている順でそのまま並べる。CF7の制御用フィールド（_ 始まり）は出さない
+    // 画面に出ている順でそのまま並べる。
+    // 出さないもの: CF7の制御用フィールド（_ 始まり）と、同意チェック（acceptance 系）。
+    // 同意は「1」としか入らず、通知に並べても読む人の役に立たない。
+    $skip = apply_filters('fss_cf7_skip_fields', array('acceptance'));
     foreach ($posted as $key => $val) {
         if ($key === '' || $key[0] === '_') continue;
+        $skipped = false;
+        foreach ($skip as $pre) { if (strpos($key, $pre) === 0) { $skipped = true; break; } }
+        if ($skipped) continue;
         if (is_array($val)) $val = implode('／', $val);
         $val = trim((string) $val);
         if ($val === '') continue;
@@ -64,6 +70,7 @@ function fss_cf7_label($key) {
         'your-email' => 'メールアドレス',
         'your-tel'   => '電話番号',
         'status'     => '現在の売却集客の状況',
+        'message'    => 'お問い合わせ内容',
         'your-subject' => '件名',
         'your-message' => 'お問い合わせ内容',
     );
